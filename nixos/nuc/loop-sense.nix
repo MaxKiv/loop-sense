@@ -7,7 +7,13 @@
   lib,
   sshPublicKeys,
   ...
-}: {
+}:
+let
+  # Resolve the flake package for the current system
+  loop-sense-pkg =
+    inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.default;
+in
+{
   # Systemd service to run the Loop Sense application
   systemd.services.loop-sense = {
     description = "Loop Sense Heart Pump Control Application";
@@ -17,23 +23,22 @@
 
     serviceConfig = {
       Type = "simple";
-      ExecStart = "/root/loop_sense/target/release/loop_sense";
+      ExecStart = "${loop-sense-pkg}/bin/loop_sense";
       Restart = "always";
       RestartSec = "10s";
 
-      # Run as root user (since executable is in /root)
+      # run as root user
       User = "root";
       Group = "root";
 
       # Environment variables (if needed)
-      # Environment = "RUST_LOG=info";
+      Environment = "RUST_LOG=warn";
 
-      # Working directory
-      WorkingDirectory = "/root/loop_sense";
-
-      # Security hardening (optional)
-      # NoNewPrivileges = true;
-      # PrivateTmp = true;
+      # WorkingDirectory = "/root/loop_sense";
     };
   };
+
+  system.extraDependencies = [
+    inputs.self.devShells.${pkgs.stdenv.hostPlatform.system}.default # devshell store paths, only works for host = client arch!
+  ];
 }

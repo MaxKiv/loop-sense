@@ -3,13 +3,9 @@
 
   # Dependencies of this flake
   inputs = {
-    your-nixos-flake.url = "github:maxkiv/nix";
-    nixpkgs.follows = "your-nixos-flake/nixpkgs";
+    heart-os.url = "github:maxkiv/heart-os";
+    nixpkgs.url = "github:NixOS/nixpkgs";
     flake-utils.url = "github:numtide/flake-utils";
-    # fenix = {
-    #   url = "github:nix-community/fenix";
-    #   inputs.nixpkgs.follows = "nixpkgs";
-    # };
     crane.url = "github:ipetkov/crane";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -218,7 +214,7 @@
       nixosConfigurations.nuc = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = {
-          hostname = "hhh";
+          hostname = "nuc";
           username = "max";
           sshPublicKeys = import ./nixos/resources/ssh_public_keys.nix;
           composePath = ./nixos/nuc/compose.yaml;

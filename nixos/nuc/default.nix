@@ -42,7 +42,7 @@
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Optional: swap. NUCs usually have plenty of RAM, so a smaller swap
+  # Optional: NUCs usually have plenty of RAM, so a smaller swap
   # or zram is often better than a 4GB swapfile on SSD.
   swapDevices = [{ device = "/swapfile"; size = 4 * 1024; }];
 

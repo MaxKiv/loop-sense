@@ -8,17 +8,23 @@
   sshPublicKeys,
   ...
 }: {
+  hardware.enableRedistributableFirmware = true;
+  hardware.wirelessRegulatoryDatabase = true;
+  boot.extraModprobeConfig = ''
+    options cfg80211 ieee80211_regdom=NL
+  '';
+
   networking.hostName = hostname;
   networking.networkmanager.enable = true;
 
   # Prevent host becoming unreachable on wifi after some time
   networking.networkmanager.wifi.powersave = false;
 
-  networking.networkmanager.unmanaged = [ "interface-name:end0" ];
+  networking.networkmanager.unmanaged = [ "interface-name:eno1" ];
   # networking.wireless.regdom = "NL"; # Fixes brcmfmac kernel error?
 
-  # Set rpi ip addr on end0 (eth)
-  networking.interfaces.end0.ipv4.addresses = [
+  # Set Nuc ip addr on eno1
+  networking.interfaces.eno1.ipv4.addresses = [
     {
       address = "192.168.0.4";
       prefixLength = 24;
@@ -26,12 +32,12 @@
   ];
 
   # DHCP server for the laptop on end0
-  # This is used to make the pi hand out an ip to any connected device, 
+  # This is used to make the Nuc hand out an ip to any connected device, 
   # but leaves the devices connectivity otherwise unaffected
   services.dnsmasq = {
     enable = true;
     settings = {
-      interface = "end0";
+      interface = "eno1";
       bind-interfaces = true;
 
       # Hand out addresses in same subnet, excluding .4
@@ -39,17 +45,69 @@
     };
   };
 
-  # RPi4 should not do any ip forwarding, 
+  # Nuc should not do any ip forwarding, 
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 0;
     "net.ipv6.conf.all.forwarding" = 0;
+  };
+
+  # set up wifi
+  networking.networkmanager.ensureProfiles = {
+    # You have to set up this yourself, it looks like:
+    # cat;;;
+    environmentFiles = [ "/etc/secrets/wifi.env" ];  
+
+    profiles = { 
+      # SMART wifi
+      smart= {
+        connection = {
+          id = "home-wifi";
+          type = "wifi";
+          autoconnect = true;
+        };
+        wifi = {
+          mode = "infrastructure";
+          ssid = "$WIFI_SSID"; # picked up from wifi.env above
+        };
+        wifi-security = {
+          key-mgmt = "wpa-psk";
+          psk = "$WIFI_PSK"; # picked up from wifi.env above
+        };
+        ipv4.method = "auto";
+        ipv6.method = "auto";
+      };
+
+      # Personal hotspot for troubleshooting
+      hostspot = {
+        connection = {
+          id = "hotspot-wifi";
+          type = "wifi";
+          autoconnect = true;
+        };
+        wifi = {
+          mode = "infrastructure";
+          ssid = "$SPOT_SSID"; # picked up from wifi.env above
+        };
+        wifi-security = {
+          key-mgmt = "wpa-psk";
+          psk = "$SPOT_PSK"; # picked up from wifi.env above
+        };
+        ipv4.method = "auto";
+        ipv6.method = "auto";
+      };
+    };
   };
 
   # Poke required holes in firewall
   networking.firewall = {
     enable = true;
     checkReversePath = false;
-    allowedTCPPorts = [22 8000 8086 5173 80];
-    allowedUDPPorts = [67 8000 8086];
+    allowedTCPPorts = [ 22 80 443 ];
+    allowedUDPPorts = [ 53 ];
+    interfaces.end0 = {
+      allowedTCPPorts = [ 80 8000 8086 5173 ]; # application ports
+      allowedUDPPorts = [ 67 8000 8086 ]; # application ports, dnsmasq
+    };
   };
+
 }

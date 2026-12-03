@@ -11,21 +11,12 @@
   # Enable openSSH service
   services.openssh.enable = true;
 
-
   # Add authorized keys
   users.users.${username} = {
-    openssh.authorizedKeys.keys = [
-      sshPublicKeys.users.max
-      sshPublicKeys.users.kousheek
-      sshPublicKeys.users.camille
-    ];
+    openssh.authorizedKeys.keys = builtins.attrValues sshPublicKeys.users;
   };
   users.users.root = {
-    openssh.authorizedKeys.keys = [
-      sshPublicKeys.users.max
-      sshPublicKeys.users.kousheek
-      sshPublicKeys.users.camille
-    ];
+    openssh.authorizedKeys.keys = builtins.attrValues sshPublicKeys.users;
   };
 
   services.openssh.settings = {

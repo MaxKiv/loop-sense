@@ -17,7 +17,9 @@ use tokio::sync::mpsc;
 use tokio::task;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::*;
-use tracing_subscriber::FmtSubscriber;
+use tracing_subscriber::EnvFilter;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
 
 pub mod axumstate;
 pub mod communicator;
@@ -28,21 +30,16 @@ pub mod http;
 pub mod messages;
 pub mod micro_communication_task;
 
-const PI_IP: &str = "192.168.0.4";
-const FRONTEND_PORT_PROD: usize = 80;
-const FRONTEND_PORT_DEV: usize = 5173;
-
 /// Application & Tokio executor entrypoint
 #[tokio::main]
 async fn main() {
-    let subscriber = FmtSubscriber::builder()
-        // all spans/events with a level higher than TRACE (e.g, debug, info, warn, etc.)
-        // will be written to stdout.
-        .with_max_level(Level::INFO)
-        .finish();
-
-    tracing::subscriber::set_global_default(subscriber)
-        .expect("setting default tracing subscriber failed");
+    if let Err(e) = tracing_subscriber::registry()
+        .with(tracing_subscriber::fmt::layer())
+        .with(EnvFilter::from_default_env())
+        .try_init()
+    {
+        eprintln!("ERROR: unable to initialise logging: {:?}", e);
+    }
 
     // Create communication channels between tasks
     let (db_report_sender, db_report_receiver) = tokio::sync::mpsc::channel(100);
