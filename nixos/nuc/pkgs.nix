@@ -25,5 +25,6 @@
     busybox
     dig
     wireless-regdb
+    eza
   ];
 }

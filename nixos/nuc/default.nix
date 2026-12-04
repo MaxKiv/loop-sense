@@ -26,6 +26,7 @@
     ./uart.nix
     ./loop-sense.nix
     ./heart-os.nix
+    ./bash.nix
   ];
 
   nix.settings.experimental-features = ["nix-command" "flakes"];

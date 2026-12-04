@@ -101,7 +101,6 @@
   # Poke required holes in firewall
   networking.firewall = {
     enable = true;
-    checkReversePath = false;
     allowedTCPPorts = [ 22 80 443 ];
     allowedUDPPorts = [ 53 ];
     interfaces.end0 = {
@@ -110,4 +109,26 @@
     };
   };
 
+
+  # Sneek a tail
+  services.tailscale = {
+    enable = true;
+    # If the tailscale key is out of date regenerate one via
+    # https://login.tailscale.com/admin/machines
+    # authKeyFile = config.sops.secrets.tailscale-auth-keyfile.path;
+    interfaceName = "tailscale0";
+    # port = 41641;
+    openFirewall = true;
+    extraDaemonFlags = [
+      "-no-logs-no-support"
+    ];
+
+    useRoutingFeatures = "client";
+    # Let clients handle their own DNS, required for clients to stay connected when tailscale down
+    # accept-routes required for bad eduroam/corpo dnssec
+    extraSetFlags = [
+      "--accept-dns=false"
+      "--accept-routes=false"
+    ];
+  };
 }

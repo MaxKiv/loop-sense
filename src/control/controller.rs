@@ -35,8 +35,15 @@ pub async fn control_loop(
 
     let mut current_experiment: Option<Experiment> = None;
     let mut current_setpoint: Option<FrontendSetpoint> = None;
+    let mut log_cnt = 0;
 
     loop {
+        if log_cnt == 100 {
+            warn!("loop-sense alive!");
+            log_cnt = 0;
+        }
+        log_cnt += 1;
+
         // Did the experiment change?
         if experiment_receiver.has_changed().unwrap_or(false) {
             // Ask the experiment manager for the current experiment status
