@@ -12,7 +12,6 @@ use anyhow::Result;
 use crate::communicator::MockloopCommunicator;
 
 const COMMS_TIMEOUT: Duration = Duration::from_millis(2000);
-const UART_MANUFACTURER: &str = "Silicon Labs";
 
 pub struct UartCommunicator {
     uart: SerialStream,
@@ -21,9 +20,6 @@ pub struct UartCommunicator {
 impl UartCommunicator {
     /// Attempt to construct a new UartCommunicator by configuring and opening a serial port
     pub fn try_new() -> Result<UartCommunicator> {
-        // Uart manufacturer to match
-        let uart_manufacturer = String::from(UART_MANUFACTURER);
-
         let ports = tokio_serial::available_ports()
             .map_err(|e| anyhow::anyhow!("No serial ports available: {e}"))?;
 
@@ -32,18 +28,6 @@ impl UartCommunicator {
         // Connect to the first willing serial port that has matching uart manufacturer
         ports
             .into_iter()
-            // Filter out devices of different manufacturers
-            .filter(|p| match p {
-                SerialPortInfo {
-                    port_type:
-                        SerialPortType::UsbPort(tokio_serial::UsbPortInfo {
-                            manufacturer: Some(manufacturer),
-                            ..
-                        }),
-                    ..
-                } => *manufacturer == uart_manufacturer,
-                _ => false,
-            })
             // Attempt to open a serialport using the device
             .filter_map(|p| {
                 tokio_serial::new(p.port_name.clone(), love_letter::BAUDRATE)
