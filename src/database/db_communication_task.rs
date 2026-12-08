@@ -1,7 +1,9 @@
 use influxdb::{Client, InfluxDbWriteable, WriteQuery};
 use serde_json::Value;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::sync::mpsc::Receiver;
+use tokio::time;
 use tracing::*;
 
 use crate::control::ControllerReport;
@@ -26,10 +28,18 @@ pub async fn communicate_with_db(mut db_report_receiver: Receiver<ControllerRepo
     // Initialize DB connection
     let db_client = Arc::new(loop {
         let client = Client::new(DB_URI, DB_NAME).with_token(DB_ACCESS_TOKEN);
-        if let Ok(info) = client.ping().await {
-            info!("DB found: {:?}", info);
-            break client;
+        match client.ping().await {
+            Ok((build_type, version)) => {
+                info!("DB found: {} - {}", build_type, version);
+                break client;
+            }
+
+            Err(e) => {
+                error!("DB ping error: {:?}", e);
+            }
         }
+
+        time::sleep(Duration::from_millis(1000)).await;
     });
 
     // Initialize local state

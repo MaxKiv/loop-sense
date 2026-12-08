@@ -9,4 +9,4 @@ pub const MEASUREMENT_ID_TABLE: &str = "measurement_id";
 
 // NOTE: this is the docker db token
 pub const DB_ACCESS_TOKEN: &str =
-    "apiv3_hxTAC_uUvsKql1plgiYJWe0kY8UxiUQ0yPYPaEZyKYg2f_oUeYhkm0s4H2QLIofRzfGK3P09uIGazSd1JFDQxA";
+    "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";

@@ -1,4 +1,4 @@
-{ inputs, config, username, hostname, pkgs, lib, sshPublicKeys, composePath, ... }:
+{ self, inputs, config, username, hostname, pkgs, lib, sshPublicKeys, composePath, ... }:
 let
   # Pre-fetch the InfluxDB 3 Core image into the Nix store.
   influxdbImage = pkgs.dockerTools.pullImage {
@@ -17,6 +17,8 @@ let
     finalImageName = "alpine";
     finalImageTag = "3.21.0";
   };
+
+  tokenPath = self + "/nixos/nuc/admin-token.json";
 in
 {
   # Systemd unit to autorun docker compose on startup
@@ -31,7 +33,7 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      WorkingDirectory = "/etc/influxdb-stack";
+      WorkingDirectory = "/etc/influxdb";
       # Load the pre-fetched image, then start the compose stack
       ExecStart = pkgs.writeShellScript "start-influxdb-stack" ''
         set -euo pipefail
@@ -44,9 +46,14 @@ in
     };
   };
 
-  # Copy the docker compose file to the pi during system build
-  environment.etc."influxdb-stack/compose.yml" = {
+  # Copy the docker compose file to the nuc during system build
+  environment.etc."influxdb3/compose.yml" = {
     source = composePath;
+    mode = "0644";
+  };
+
+  environment.etc."influxdb3/admin-token.json" = {
+    source = tokenPath;
     mode = "0644";
   };
 }

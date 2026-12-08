@@ -4,27 +4,6 @@
 
 A high-level control and data acquisition application for the HHH mockloop, designed to run on a Raspberry Pi embedded system within the mockloop control box.
 
-## About the Holland Hybrid Heart Project
-
-The [Holland Hybrid Heart](https://hollandhybridheart.nl/) project aims to develop a biocompatible artificial heart using soft robotics and tissue engineering. This innovative artificial heart is designed to help heart failure patients by improving life expectancy and quality of life. It reduces the dependency on donor hearts, addressing the shortage of available donor organs and improving patient outcomes.
-
-## What is a Mockloop?
-
-A mockloop (also called a mock circulatory loop) is a physical simulator that replicates the human cardiovascular system for testing cardiac devices. It consists of:
-
-- **Pumps** that simulate heart ventricles
-- **Pressure chambers** representing different parts of the circulatory system
-- **Flow sensors** and **pressure sensors** for monitoring
-- **Controllable resistances** to simulate blood vessel properties
-- **Compliance chambers** to mimic arterial elasticity
-
-Mockloops are essential for:
-
-- Testing artificial hearts and ventricular assist devices
-- Validating control algorithms in a controlled environment
-- Collecting performance data before animal or clinical trials
-- Training medical professionals on the artificial heart device operation
-
 ## Overview
 
 Loop-sense serves as the bridge between the web-based frontend interface and the low-level microcontroller hardware. It receives control setpoints from the frontend via HTTP API, forwards them to the microcontroller over UART, and exposes sensor measurements and system status back to the frontend.
@@ -35,40 +14,6 @@ Loop-sense serves as the bridge between the web-based frontend interface and the
 - **Data Acquisition**: Collects measurement reports from the microcontroller and serves them via HTTP endpoints
 - **Experiment Management**: Handles experiment lifecycle (start/stop) and logs data to InfluxDB
 - **System Monitoring**: Provides heartbeat and status endpoints for system health monitoring
-
-## Architecture
-
-The application is built using **Rust** with the **Tokio** async runtime, designed around a multi-task architecture where each major function runs in its own async task with structured communication channels between them.
-
-<img src="./data/mockloop_architecture.svg" alt="Mockloop Architecture" width="800"/>
-
-### Main Application Flow
-
-The `main()` function serves as the orchestrator:
-
-1. **Initialize logging** using the `tracing` crate
-2. **Create inter-task communication channels** (mpsc/watch channels)
-3. **Initialize shared application state** wrapped in Arc<Mutex<>>
-4. **Spawn async tasks** for each major subsystem
-5. **Start HTTP server** using Axum web framework
-
-### Core Tasks
-
-- **`micro_communication_task`**: Handles all UART communication with the microcontroller. Sends setpoints and receives measurement reports at 100Hz
-- **`control_loop`**: High-level control logic that processes MCU reports, updates application state, and coordinates between frontend and hardware
-- **`manage_experiments`**: Manages experiment lifecycle, generates UUIDs for new experiments, and coordinates data logging
-- **`communicate_with_db`**: Batches and writes measurement data to InfluxDB when experiments are running
-- **HTTP handlers**: Axum-based REST API serving measurement data and accepting control commands
-
-### Key Libraries
-
-- **`tokio`**: Async runtime providing the task scheduler, I/O primitives, and communication channels
-- **`axum`**: Modern web framework for the HTTP API, with built-in JSON serialization and routing
-- **`tokio-serial`**: Async UART communication with the microcontroller
-- **`influxdb`**: Time-series database client for logging experimental data
-- **`love-letter`**: Shared library crate defining the communication protocol between this application and the microcontroller
-  - Uses **UART + COBS encoding** for reliable framing over serial
-  - Uses **postcard** for efficient binary serialization/deserialization of structured data
 
 ## Development Setup
 
@@ -118,6 +63,74 @@ Install via the [official installer](https://nixos.org/download.html#nix-install
 - `sim-frontend`: Enables additional simulation features for testing without a frontend
 
 The Nix flake also provides several build targets accessible via `nix build .#{target}` for various cross-compilation scenarios.
+
+## Building the Raspberry Pi & NUC images
+
+Nix is also used to build the system images for the RPI/NUC running the backend,
+frontend and DB services. To build for the NUC with ssh root shell reachable at
+192.168.0.4:
+
+```bash
+nixos-rebuild switch --flake .#nuc --target-host root@192.168.0.4
+```
+
+For different targets substitute `.#{target}`. Check out all possible image
+build targets using `nix flake show | grep -i nixos`.
+
+## About the Holland Hybrid Heart Project
+
+The [Holland Hybrid Heart](https://hollandhybridheart.nl/) project aims to develop a biocompatible artificial heart using soft robotics and tissue engineering. This innovative artificial heart is designed to help heart failure patients by improving life expectancy and quality of life. It reduces the dependency on donor hearts, addressing the shortage of available donor organs and improving patient outcomes.
+
+## What is a Mockloop?
+
+A mockloop (also called a mock circulatory loop) is a physical simulator that replicates the human cardiovascular system for testing cardiac devices. It consists of:
+
+- **Pumps** that simulate heart ventricles
+- **Pressure chambers** representing different parts of the circulatory system
+- **Flow sensors** and **pressure sensors** for monitoring
+- **Controllable resistances** to simulate blood vessel properties
+- **Compliance chambers** to mimic arterial elasticity
+
+Mockloops are essential for:
+
+- Testing artificial hearts and ventricular assist devices
+- Validating control algorithms in a controlled environment
+- Collecting performance data before animal or clinical trials
+- Training medical professionals on the artificial heart device operation
+
+## Architecture
+
+The application is built using **Rust** with the **Tokio** async runtime, designed around a multi-task architecture where each major function runs in its own async task with structured communication channels between them.
+
+<img src="./data/mockloop_architecture.svg" alt="Mockloop Architecture" width="800"/>
+
+### Main Application Flow
+
+The `main()` function serves as the orchestrator:
+
+1. **Initialize logging** using the `tracing` crate
+2. **Create inter-task communication channels** (mpsc/watch channels)
+3. **Initialize shared application state** wrapped in Arc<Mutex<>>
+4. **Spawn async tasks** for each major subsystem
+5. **Start HTTP server** using Axum web framework
+
+### Core Tasks
+
+- **`micro_communication_task`**: Handles all UART communication with the microcontroller. Sends setpoints and receives measurement reports at 100Hz
+- **`control_loop`**: High-level control logic that processes MCU reports, updates application state, and coordinates between frontend and hardware
+- **`manage_experiments`**: Manages experiment lifecycle, generates UUIDs for new experiments, and coordinates data logging
+- **`communicate_with_db`**: Batches and writes measurement data to InfluxDB when experiments are running
+- **HTTP handlers**: Axum-based REST API serving measurement data and accepting control commands
+
+### Key Libraries
+
+- **`tokio`**: Async runtime providing the task scheduler, I/O primitives, and communication channels
+- **`axum`**: Modern web framework for the HTTP API, with built-in JSON serialization and routing
+- **`tokio-serial`**: Async UART communication with the microcontroller
+- **`influxdb`**: Time-series database client for logging experimental data
+- **`love-letter`**: Shared library crate defining the communication protocol between this application and the microcontroller
+  - Uses **UART + COBS encoding** for reliable framing over serial
+  - Uses **postcard** for efficient binary serialization/deserialization of structured data
 
 ## API endpoints and structure definitions
 

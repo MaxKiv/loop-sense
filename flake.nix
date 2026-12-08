@@ -164,6 +164,7 @@
           # Extra inputs (only used for interactive development)
           # can be added here; cargo and rustc are provided by default.
           packages = [
+            pkgs.nixos-rebuild-ng
             # pkgs.cargo-audit
             # pkgs.cargo-watch
           ];
@@ -219,7 +220,7 @@
           sshPublicKeys = import ./nixos/resources/ssh_public_keys.nix;
           composePath = ./nixos/nuc/compose.yaml;
           loopSensePackage = self.packages.default;
-          inherit inputs;
+          inherit inputs self;
         };
         modules = [
           ./nixos/nuc
