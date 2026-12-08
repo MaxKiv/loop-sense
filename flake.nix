@@ -143,6 +143,8 @@
           # '';
         };
 
+        formatter = pkgs.alejandra;
+
         apps.default = flake-utils.lib.mkApp {
           drv = pkgs.writeScriptBin "loop-sense" ''
             ${pkgs.pkgsBuildBuild.qemu}/bin/qemu-aarch64 ${my-crate}/bin/loop-sense

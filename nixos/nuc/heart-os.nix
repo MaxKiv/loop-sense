@@ -7,12 +7,10 @@
   lib,
   sshPublicKeys,
   ...
-}: 
-let
-  heart-os-pkg = 
-    inputs.heart-os.packages.${pkgs.system}.default; 
-in
-{
+}: let
+  heart-os-pkg =
+    inputs.heart-os.packages.${pkgs.system}.default;
+in {
   # Enable nginx service to serve the built React application
   services.nginx = {
     enable = true;

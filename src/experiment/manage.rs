@@ -29,7 +29,7 @@ pub async fn manage_experiments(
                         duration_seconds: chrono::Duration::zero(),
                     };
 
-                    info!("New experiment started: {:?}", new_experiment);
+                    warn!("New experiment started: {:?}", new_experiment);
 
                     // Notify control loop
                     if let Err(err) = experiment_sender.send(Some(new_experiment)) {
@@ -38,6 +38,7 @@ pub async fn manage_experiments(
                 }
                 None => {
                     // Experiment stopped, notify control loop
+                    warn!("experiment stopped");
                     if let Err(err) = experiment_sender.send(None) {
                         error!("Unable to notify control loop of new experiment: {err}");
                     }

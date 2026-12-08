@@ -7,19 +7,18 @@
   lib,
   sshPublicKeys,
   ...
-}:
-let
+}: let
   # Resolve the flake package for the current system
   loop-sense-pkg =
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.default;
-in
-{
+in {
   # Systemd service to run the Loop Sense application
   systemd.services.loop-sense = {
     description = "Loop Sense Heart Pump Control Application";
     after = ["network-online.target"];
     wants = ["network-online.target"];
     wantedBy = ["multi-user.target"];
+    environment = config.environment.sessionVariables; # pass all env
 
     serviceConfig = {
       Type = "simple";

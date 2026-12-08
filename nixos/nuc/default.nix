@@ -38,14 +38,19 @@
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.intel.updateMicrocode = true;
 
-  # Bootloader (NUCs are UEFI). 
+  # Bootloader (NUCs are UEFI).
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
 
   # Optional: NUCs usually have plenty of RAM, so a smaller swap
   # or zram is often better than a 4GB swapfile on SSD.
-  swapDevices = [{ device = "/swapfile"; size = 4 * 1024; }];
+  swapDevices = [
+    {
+      device = "/swapfile";
+      size = 4 * 1024;
+    }
+  ];
 
   # useful tooling
   environment.systemPackages = with pkgs; [
@@ -59,7 +64,7 @@
   # SSD health checks
   services.fstrim.enable = true;
 
-  powerManagement.cpuFreqGovernor = "performance";  # or "schedutil" for mid
+  powerManagement.cpuFreqGovernor = "performance"; # or "schedutil" for mid
 
   system.stateVersion = "25.05";
 }

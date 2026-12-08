@@ -1,7 +1,25 @@
 services:
+  provision-db: # Provision the DB
+    container_name: provision-db
+    image: influxdb:3-core
+    pull_policy: never  # Don't pull, use pre-loaded images
+    depends_on:
+      influxdb3-core:
+        condition: service_healthy   # Waits for the DB container healthcheck 
+    volumes:
+      - influxdb_data:/var/lib/influxdb3
+      - ../scripts/provision-db.sh:/provision-db.sh:ro 
+    environment:
+      - INFLUXDB3_AUTH_TOKEN=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA
+      - INFLUXDB3_HOST_URL=http://influxdb3-core:8181
+      # init database
+    entrypoint: /bin/sh /provision-db.sh
+    restart: "no"
+
   influxdb3-core:
     container_name: influxdb3-core
     image: influxdb:3-core
+    pull_policy: never  # Don't pull, use pre-loaded images
     ports:
       - 8181:8181
     command:
@@ -10,15 +28,17 @@ services:
       - --node-id=node0
       - --object-store=file
       - --data-dir=/var/lib/influxdb3
-      # - --admin-token-file=/etc/influxdb3/admin-token.json   
       - --admin-token-file=/run/secrets/admin-token
     secrets:
       - admin-token
     volumes:
       - influxdb_data:/var/lib/influxdb3
-      # - ./admin-token.json:/etc/influxdb3/admin-token.json:ro
     environment:
       - INFLUXDB3_AUTH_TOKEN=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA
+      - INFLUX_HOST=http://localhost:8181;
+      - INFLUX_TOKEN=mockloop_data;
+      - INFLUX_DATABASE=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA;
+      - INFLUX_PRECISION=us
     healthcheck:
       test: ["CMD-SHELL", "curl -f -H 'Authorization: Bearer apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA' http://localhost:8181/health || exit 1"]
       interval: 30s

@@ -16,7 +16,7 @@ pub async fn send_setpoints_to_mcu(mut setpoint_receiver: watch::Receiver<Setpoi
     // Spin until uart connection is established
     let mut mcu_communicator = loop {
         use crate::communicator::uart::UartCommunicator;
-        const UART_RETRY_DURATION: Duration = Duration::from_millis(500);
+        const UART_RETRY_DURATION: Duration = Duration::from_millis(1000);
 
         match UartCommunicator::try_new() {
             Ok(c) => break c,

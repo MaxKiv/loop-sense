@@ -20,7 +20,7 @@
   # Prevent host becoming unreachable on wifi after some time
   networking.networkmanager.wifi.powersave = false;
 
-  networking.networkmanager.unmanaged = [ "interface-name:eno1" ];
+  networking.networkmanager.unmanaged = ["interface-name:eno1"];
   # networking.wireless.regdom = "NL"; # Fixes brcmfmac kernel error?
 
   # Set Nuc ip addr on eno1
@@ -32,7 +32,7 @@
   ];
 
   # DHCP server for the laptop on end0
-  # This is used to make the Nuc hand out an ip to any connected device, 
+  # This is used to make the Nuc hand out an ip to any connected device,
   # but leaves the devices connectivity otherwise unaffected
   services.dnsmasq = {
     enable = true;
@@ -45,7 +45,7 @@
     };
   };
 
-  # Nuc should not do any ip forwarding, 
+  # Nuc should not do any ip forwarding,
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 0;
     "net.ipv6.conf.all.forwarding" = 0;
@@ -55,11 +55,11 @@
   networking.networkmanager.ensureProfiles = {
     # You have to set up this yourself, it looks like:
     # cat;;;
-    environmentFiles = [ "/etc/secrets/wifi.env" ];  
+    environmentFiles = ["/etc/secrets/wifi.env"];
 
-    profiles = { 
+    profiles = {
       # SMART wifi
-      smart= {
+      smart = {
         connection = {
           id = "home-wifi";
           type = "wifi";
@@ -101,14 +101,13 @@
   # Poke required holes in firewall
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 22 80 443 ];
-    allowedUDPPorts = [ 53 ];
+    allowedTCPPorts = [22 80 443];
+    allowedUDPPorts = [53];
     interfaces.end0 = {
-      allowedTCPPorts = [ 80 8000 8086 5173 ]; # application ports
-      allowedUDPPorts = [ 67 8000 8086 ]; # application ports, dnsmasq
+      allowedTCPPorts = [80 8000 8086 5173]; # application ports
+      allowedUDPPorts = [67 8000 8086]; # application ports, dnsmasq
     };
   };
-
 
   # Sneek a tail
   services.tailscale = {

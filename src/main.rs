@@ -94,10 +94,7 @@ async fn main() {
     task::spawn(communicate_with_db(db_report_receiver));
 
     // Define CORS rules
-    let cors = CorsLayer::new()
-        .allow_origin(Any)
-        .allow_methods([axum::http::Method::GET, axum::http::Method::POST])
-        .allow_headers(Any);
+    let cors = CorsLayer::very_permissive();
 
     // Set up Axum routers
     let app = Router::new()

@@ -14,7 +14,7 @@
   # Prevent host becoming unreachable on wifi after some time
   networking.networkmanager.wifi.powersave = false;
 
-  networking.networkmanager.unmanaged = [ "interface-name:end0" ];
+  networking.networkmanager.unmanaged = ["interface-name:end0"];
   # networking.wireless.regdom = "NL"; # Fixes brcmfmac kernel error?
 
   # Set rpi ip addr on end0 (eth)
@@ -26,7 +26,7 @@
   ];
 
   # DHCP server for the laptop on end0
-  # This is used to make the pi hand out an ip to any connected device, 
+  # This is used to make the pi hand out an ip to any connected device,
   # but leaves the devices connectivity otherwise unaffected
   services.dnsmasq = {
     enable = true;
@@ -39,7 +39,7 @@
     };
   };
 
-  # RPi4 should not do any ip forwarding, 
+  # RPi4 should not do any ip forwarding,
   boot.kernel.sysctl = {
     "net.ipv4.ip_forward" = 0;
     "net.ipv6.conf.all.forwarding" = 0;

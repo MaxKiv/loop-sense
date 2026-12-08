@@ -1,5 +1,15 @@
-{ self, inputs, config, username, hostname, pkgs, lib, sshPublicKeys, composePath, ... }:
-let
+{
+  self,
+  inputs,
+  config,
+  username,
+  hostname,
+  pkgs,
+  lib,
+  sshPublicKeys,
+  composePath,
+  ...
+}: let
   # Pre-fetch the InfluxDB 3 Core image into the Nix store.
   influxdbImage = pkgs.dockerTools.pullImage {
     imageName = "influxdb";
@@ -19,21 +29,28 @@ let
   };
 
   tokenPath = self + "/nixos/nuc/admin-token.json";
-in
-{
+in {
   # Systemd unit to autorun docker compose on startup
-  systemd.services.influxdb-stack = {
+  systemd.services.influxdb-stack = rec {
     description = "InfluxDB3 stack via Docker Compose";
-    after = [ "network-online.target" "docker.service" ];
-    wants = [ "network-online.target" ];
-    requires = [ "docker.service" ];
-    bindsTo = [ "docker.service" ];
-    wantedBy = [ "multi-user.target" ];
+    after = ["network-online.target" "docker.service"];
+    wants = ["network-online.target"];
+    requires = ["docker.service"];
+    bindsTo = ["docker.service"];
+    wantedBy = ["multi-user.target"];
+    environment = config.environment.sessionVariables; # pass all env
+
+    # {
+    #   INFLUX_HOST= "http://localhost:8181";
+    #   INFLUX_TOKEN= "mockloop_data";
+    #   INFLUX_DATABASE= "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";
+    #   INFLUX_PRECISION="us";
+    # };
 
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
-      WorkingDirectory = "/etc/influxdb";
+      WorkingDirectory = "/etc/influxdb3";
       # Load the pre-fetched image, then start the compose stack
       ExecStart = pkgs.writeShellScript "start-influxdb-stack" ''
         set -euo pipefail
@@ -44,6 +61,13 @@ in
       ExecStop = "${pkgs.docker-compose}/bin/docker-compose down";
       TimeoutStartSec = 0;
     };
+  };
+
+  environment.sessionVariables = {
+    INFLUX_HOST = "http://localhost:8181";
+    INFLUX_TOKEN = "mockloop_data";
+    INFLUX_DATABASE = "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";
+    INFLUX_PRECISION = "us";
   };
 
   # Copy the docker compose file to the nuc during system build

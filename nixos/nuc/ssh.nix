@@ -20,7 +20,7 @@
   };
 
   services.openssh.settings = {
-    UseDns = false;           # Skip reverse DNS lookups
+    UseDns = false; # Skip reverse DNS lookups
     PermitRootLogin = "yes";
     PasswordAuthentication = true;
   };

@@ -13,10 +13,10 @@
   # Add users to the required usergroups
   users.users = {
     ${username} = {
-      extraGroups = ["dialout" "tty" ];
+      extraGroups = ["dialout" "tty"];
     };
     "root" = {
-      extraGroups = ["dialout" "tty" ];
+      extraGroups = ["dialout" "tty"];
     };
   };
 
