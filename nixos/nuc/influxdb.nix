@@ -39,14 +39,6 @@ in {
     bindsTo = ["docker.service"];
     wantedBy = ["multi-user.target"];
     environment = config.environment.sessionVariables; # pass all env
-
-    # {
-    #   INFLUX_HOST= "http://localhost:8181";
-    #   INFLUX_TOKEN= "mockloop_data";
-    #   INFLUX_DATABASE= "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";
-    #   INFLUX_PRECISION="us";
-    # };
-
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
@@ -65,8 +57,8 @@ in {
 
   environment.sessionVariables = {
     INFLUX_HOST = "http://localhost:8181";
-    INFLUX_TOKEN = "mockloop_data";
-    INFLUX_DATABASE = "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";
+    INFLUX_DATABASE = "mockloop_data";
+    INFLUX_TOKEN = "apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA";
     INFLUX_PRECISION = "us";
   };
 

@@ -36,8 +36,8 @@ services:
     environment:
       - INFLUXDB3_AUTH_TOKEN=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA
       - INFLUX_HOST=http://localhost:8181;
-      - INFLUX_TOKEN=mockloop_data;
-      - INFLUX_DATABASE=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA;
+      - INFLUX_DATABASE=mockloop_data;
+      - INFLUX_TOKEN=apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA;
       - INFLUX_PRECISION=us
     healthcheck:
       test: ["CMD-SHELL", "curl -f -H 'Authorization: Bearer apiv3_LIO1yDvpv5WPKO5qgI_MOnNYv1zD9AuKBd2KAAihxmJS74iinRVlUuD_LIA2CJXR02Lk6F7vrY9khySWzKzsbA' http://localhost:8181/health || exit 1"]

@@ -57,11 +57,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1796392792,
-        "narHash": "sha256-DtD6T7ekB/qJ8g8nMJXrYCl674HV/35Ax68xdO5MS5I=",
+        "lastModified": 1796821984,
+        "narHash": "sha256-X8VyRplFrl/P+huMoKcbqXofGaPGOz8eaH5XKWNLufI=",
         "owner": "maxkiv",
         "repo": "heart-os",
-        "rev": "2735ce680969cddb4414c8fef3752f7ccbd3789d",
+        "rev": "0c8493cdae901baf03f52018338c51b57703a103",
         "type": "github"
       },
       "original": {

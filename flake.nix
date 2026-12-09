@@ -157,21 +157,35 @@
         };
 
         devShells.default = craneLib.devShell {
-          # Additional dev-shell environment variables can be set directly
-          # MY_CUSTOM_DEV_URL = "http://localhost:3000";
-
-          # Automatically inherit any build inputs from `my-crate`
           inputsFrom = [my-crate];
 
-          # Extra inputs (only used for interactive development)
-          # can be added here; cargo and rustc are provided by default.
           packages = [
             pkgs.nixos-rebuild-ng
-            # pkgs.cargo-audit
-            # pkgs.cargo-watch
+            pkgs.uv
+            pkgs.python3
+            pkgs.stdenv.cc.cc.lib # provides libstdc++.so.6
           ];
-        };
 
+          env = {
+            UV_PYTHON_DOWNLOADS = "never";
+            UV_PYTHON = "${pkgs.python3}/bin/python3";
+          };
+
+          shellHook = ''
+            # Expose libstdc++.so.6 and other common native deps to uv-installed wheels
+            export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zlib}/lib:$LD_LIBRARY_PATH"
+
+            # Recreate the venv with Nix's Python if it doesn't exist
+            if [ ! -d .venv ]; then
+              echo "Creating Python virtualenv with uv (using Nix Python)..."
+                uv venv .venv --python ${pkgs.python3}/bin/python3
+                fi
+                source .venv/bin/activate
+
+                uv sync --frozen --active
+                echo "Timeseries audit ready. Run: uv run timeseries-statistics <file.csv>"
+          '';
+        };
         devShells.aarch64 = craneLibAarch64.devShell {
           # Automatically inherit any build inputs from the aarch64 build
           inputsFrom = [my-crate-aarch64];

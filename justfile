@@ -49,6 +49,10 @@ rpi4-ssh-switch:
 rpi4-switch:
     nix run nixpkgs#nixos-rebuild -- switch --flake .#rpi4 --target-host root@192.168.0.4 --verbose --show-trace
 
+# Build rpi4 image, copy to rpi4 and switch system
+nuc-switch:
+    nix run nixpkgs#nixos-rebuild -- switch --flake .#nuc --target-host root@192.168.0.4 --verbose --show-trace
+
 ### Debug commands ###
 
 # send a test controller setpoint using curl
