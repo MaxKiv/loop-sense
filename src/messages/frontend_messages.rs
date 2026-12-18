@@ -1,6 +1,6 @@
 use love_letter::{HeartControllerSetpoint, MockloopSetpoint};
 use serde::{Deserialize, Serialize};
-use uom::si::pressure::millibar;
+use uom::si::pressure::{millibar, millimeter_of_mercury};
 use uom::si::{
     f32::{Frequency, Pressure},
     frequency::cycle_per_minute,
@@ -51,16 +51,22 @@ impl From<ControllerReport> for Report {
 
         Self {
             // Sensor data
-            pulmonary_preload_pressure_mmhg: r.measurements.pulmonary_preload_pressure.get::<bar>(),
-            systemic_preload_pressure_mmhg: r.measurements.systemic_preload_pressure.get::<bar>(),
+            pulmonary_preload_pressure_mmhg: r
+                .measurements
+                .pulmonary_preload_pressure
+                .get::<millimeter_of_mercury>(),
+            systemic_preload_pressure_mmhg: r
+                .measurements
+                .systemic_preload_pressure
+                .get::<millimeter_of_mercury>(),
             pulmonary_afterload_pressure_mmhg: r
                 .measurements
                 .pulmonary_afterload_pressure
-                .get::<bar>(),
+                .get::<millimeter_of_mercury>(),
             systemic_afterload_pressure_mmhg: r
                 .measurements
                 .systemic_afterload_pressure
-                .get::<bar>(),
+                .get::<millimeter_of_mercury>(),
             systemic_flow_l_per_min: r.measurements.systemic_flow.get::<liter_per_minute>(),
             pulmonary_flow_l_per_min: r.measurements.pulmonary_flow.get::<liter_per_minute>(),
 
