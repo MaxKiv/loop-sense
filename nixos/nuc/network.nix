@@ -103,9 +103,13 @@
     enable = true;
     allowedTCPPorts = [22 80 443];
     allowedUDPPorts = [53];
-    interfaces.end0 = {
-      allowedTCPPorts = [80 8000 8086 5173]; # application ports
-      allowedUDPPorts = [67 8000 8086]; # application ports, dnsmasq
+    # Frontend (nginx) is reachable over the local LAN (192.168.0.0/24 on eno1),
+    # and over the tailnet (tailscale0 is trusted via services.tailscale.openFirewall).
+    # The backend stays bound to 127.0.0.1:8000 and is reached through nginx's
+    # /api/ reverse proxy, so port 8000 does not need to be exposed.
+    interfaces.eno1 = {
+      allowedTCPPorts = [80];
+      allowedUDPPorts = [67]; # dnsmasq DHCP
     };
   };
 

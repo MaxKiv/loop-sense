@@ -119,6 +119,8 @@ async fn main() {
     // Start serving webrequests
     info!("Axum Router & communication task initialised");
     info!("Listening on http://localhost:8000");
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8000").await.unwrap();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:8000")
+        .await
+        .unwrap();
     axum::serve(listener, app).await.unwrap();
 }
